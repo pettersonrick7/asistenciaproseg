@@ -1,0 +1,104 @@
+@import "tailwindcss";
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background:#f6f6f7; --foreground:#151517;
+  --card:#ffffff; --card-foreground:#151517;
+  --popover:#ffffff; --popover-foreground:#151517;
+  --primary:#151517; --primary-hover:#2a2a2e; --primary-foreground:#ffffff;
+  --secondary:#efeff1; --secondary-foreground:#151517;
+  --muted:#efeff1; --muted-foreground:#6b6b73;
+  --accent:#e9e9ec; --accent-foreground:#151517;
+  --destructive:#e5484d; --destructive-hover:#cd2b31;
+  --border:rgba(0,0,0,.07); --input:rgba(0,0,0,.10); --ring:#4f8cff;
+  --radius:0.875rem;
+  --sidebar:#ffffff; --sidebar-foreground:#151517;
+  --sidebar-primary:#151517; --sidebar-primary-foreground:#ffffff;
+  --sidebar-accent:#efeff1; --sidebar-accent-foreground:#151517;
+  --sidebar-border:rgba(0,0,0,.07); --sidebar-ring:#4f8cff;
+  --surface-2:#efeff1; --surface-3:#e6e6ea;
+  --accent-blue:#4f8cff; --ok:#2fa874; --warn:#d98b0b; --bad:#e5484d;
+  --info-border:transparent;        --info-soft:rgba(79,140,255,.10);  --info-strong:#2b62d9;
+  --success-border:transparent;     --success-soft:rgba(47,168,116,.10); --success-strong:#1d7a53;
+  --warning-border:transparent;     --warning-soft:rgba(217,139,11,.12); --warning-strong:#9a5f00;
+  --destructive-border:transparent; --destructive-soft:rgba(229,72,77,.10); --destructive-strong:#c02a30;
+}
+
+.dark {
+  --background:#0f0f11; --foreground:#ececee;
+  --card:#18181b; --card-foreground:#ececee;
+  --popover:#1f1f23; --popover-foreground:#ececee;
+  --primary:#ececee; --primary-hover:#ffffff; --primary-foreground:#0f0f11;
+  --secondary:#1f1f23; --secondary-foreground:#ececee;
+  --muted:#1f1f23; --muted-foreground:#8b8b93;
+  --accent:#26262b; --accent-foreground:#ececee;
+  --destructive:#ff6b7a; --destructive-hover:#ff8591;
+  --border:rgba(255,255,255,.06); --input:rgba(255,255,255,.08); --ring:#4f8cff;
+  --sidebar:#0b0b0d; --sidebar-foreground:#ececee;
+  --sidebar-primary:#ececee; --sidebar-primary-foreground:#0f0f11;
+  --sidebar-accent:#1f1f23; --sidebar-accent-foreground:#ececee;
+  --sidebar-border:rgba(255,255,255,.06); --sidebar-ring:#4f8cff;
+  --surface-2:#1f1f23; --surface-3:#26262b;
+  --accent-blue:#4f8cff; --ok:#3ecf8e; --warn:#f5b84b; --bad:#ff6b7a;
+  --info-soft:rgba(79,140,255,.14);    --info-strong:#8db4ff;
+  --success-soft:rgba(62,207,142,.12); --success-strong:#6ee7b7;
+  --warning-soft:rgba(245,184,75,.12); --warning-strong:#f5c76b;
+  --destructive-soft:rgba(255,107,122,.12); --destructive-strong:#ff9aa5;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-accent-blue: var(--accent-blue);
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    monospace;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

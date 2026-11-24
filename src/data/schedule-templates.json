@@ -1,0 +1,48 @@
+[
+  {
+    "id": "diurno",
+    "name": "Diurno",
+    "description": "Turno de día, lunes a viernes",
+    "weekdays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "start_time": "08:00",
+    "end_time": "16:00",
+    "grace_minutes": 10
+  },
+  {
+    "id": "nocturno",
+    "name": "Nocturno",
+    "description": "Turno de noche, lunes a viernes",
+    "weekdays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "start_time": "18:00:00",
+    "end_time": "02:00:00",
+    "grace_minutes": 10
+  },
+  {
+    "id": "mixto",
+    "name": "Mixto",
+    "description": "Turno mixto, lunes a sábado",
+    "weekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "start_time": "08:00",
+    "end_time": "16:00",
+    "grace_minutes": 10
+  }
+]
