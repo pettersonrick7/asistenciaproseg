@@ -22,6 +22,7 @@ import {
   type Timestamp,
 } from "firebase/firestore";
 
+import { PointPicker, SitesMap, type SiteMapPoint } from "@/components/site-map";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -260,7 +261,7 @@ export default function AdminPage() {
         ))}
       </nav>
 
-      {tab === "hoy" && <TodayTab events={todayEvents} />}
+      {tab === "hoy" && <TodayTab events={todayEvents} sites={sites} />}
       {tab === "guardias" && (
         <GuardsTab
           guards={guards}
@@ -278,7 +279,45 @@ export default function AdminPage() {
 
 /* ---------------------------------- Hoy ---------------------------------- */
 
-function TodayTab({ events }: { events: AttendanceEvent[] }) {
+function TodayTab({ events, sites }: { events: AttendanceEvent[]; sites: Site[] }) {
+  const mapPoints: SiteMapPoint[] = useMemo(() => {
+    // Guardias con entrada sin salida (en turno ahora), por su punto de entrada.
+    const activeBySite = new Map<string, string[]>();
+    const byGuard = new Map<string, AttendanceEvent[]>();
+    for (const e of events) {
+      const arr = byGuard.get(e.guardId) ?? [];
+      arr.push(e);
+      byGuard.set(e.guardId, arr);
+    }
+    for (const arr of byGuard.values()) {
+      const entry = arr.find((e) => e.type === "in");
+      const hasOut = arr.some((e) => e.type === "out");
+      if (entry && !hasOut) {
+        const list = activeBySite.get(entry.siteId) ?? [];
+        list.push(entry.guardName);
+        activeBySite.set(entry.siteId, list);
+      }
+    }
+    return sites.map((site) => {
+      const siteEvents = events.filter((e) => e.siteId === site.id);
+      const entriesToday = siteEvents.filter((e) => e.type === "in").length;
+      const exitsToday = siteEvents.filter((e) => e.type === "out").length;
+      const activeGuards = activeBySite.get(site.id) ?? [];
+      return {
+        site,
+        activeGuards,
+        entriesToday,
+        exitsToday,
+        status: !site.active
+          ? ("inactive" as const)
+          : activeGuards.length > 0
+            ? ("active" as const)
+            : siteEvents.length > 0
+              ? ("done" as const)
+              : ("none" as const),
+      };
+    });
+  }, [events, sites]);
   const { entries, exits, onDuty } = useMemo(() => {
     const byGuard = new Map<string, AttendanceEvent[]>();
     for (const e of events) {
@@ -306,6 +345,20 @@ function TodayTab({ events }: { events: AttendanceEvent[] }) {
         <StatCard label="Salidas hoy" value={exits} />
         <StatCard label="Ahora en turno" value={onDuty} />
       </div>
+      <Card className="relative z-0 overflow-hidden">
+        <CardHeader className="pb-3">
+          <CardTitle>Mapa de puntos — hoy</CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          <SitesMap points={mapPoints} />
+          <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-[var(--border)] px-4 py-3 text-xs text-[var(--muted-foreground)]">
+            <span>🟢 Con personal activo ahora ({mapPoints.filter((p) => p.status === "active").length})</span>
+            <span>🟡 Registró hoy, sin personal en turno ({mapPoints.filter((p) => p.status === "done").length})</span>
+            <span>🔴 Sin registro hoy ({mapPoints.filter((p) => p.status === "none").length})</span>
+            <span>⚪ Desactivado ({mapPoints.filter((p) => p.status === "inactive").length})</span>
+          </div>
+        </CardContent>
+      </Card>
       <Card>
         <CardHeader>
           <CardTitle>Registro de hoy</CardTitle>
@@ -658,6 +711,15 @@ function SitesTab({
             <Button type="button" variant="secondary" className="w-full" onClick={useMyLocation} disabled={locating}>
               {locating ? "Obteniendo GPS…" : "📍 Usar mi ubicación actual"}
             </Button>
+            <PointPicker
+              lat={lat.trim() === "" || !Number.isFinite(Number(lat)) ? null : Number(lat)}
+              lng={lng.trim() === "" || !Number.isFinite(Number(lng)) ? null : Number(lng)}
+              radiusM={Number(radiusM) || 200}
+              onPick={(newLat, newLng) => {
+                setLat(newLat.toFixed(6));
+                setLng(newLng.toFixed(6));
+              }}
+            />
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label htmlFor="s-lat">Latitud</Label>
