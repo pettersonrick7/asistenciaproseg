@@ -1,8 +1,11 @@
 import "server-only";
 
 import { cert, getApps, initializeApp, type App } from "firebase-admin/app";
-import { getAuth, type Auth } from "firebase-admin/auth";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
+
+// NOTA: no importar firebase-admin/auth en el bundle del servidor: su cadena
+// jwks-rsa -> jose (ESM) rompe en Vercel con ERR_REQUIRE_ESM. La verificación
+// de tokens se hace en ./verify-token con node:crypto + JWKS público.
 
 let app: App | null = null;
 
@@ -50,6 +53,6 @@ export function getAdminDb(): Firestore {
   return getFirestore(getAdminApp());
 }
 
-export function getAdminAuth(): Auth {
-  return getAuth(getAdminApp());
+export function getAdminProjectId(): string {
+  return loadServiceAccount().project_id;
 }

@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
+import { getAdminDb } from "@/lib/firebase/admin";
+import { verifyFirebaseIdToken } from "@/lib/firebase/verify-token";
 import { hashPin, isValidPinFormat, pinLookupKey } from "@/lib/pin";
 
 export const runtime = "nodejs";
@@ -12,12 +13,8 @@ async function requireAdmin(req: Request): Promise<string | null> {
   const header = req.headers.get("authorization") ?? "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
   if (!token) return null;
-  try {
-    const decoded = await getAdminAuth().verifyIdToken(token);
-    return decoded.uid;
-  } catch {
-    return null;
-  }
+  const decoded = await verifyFirebaseIdToken(token);
+  return decoded?.uid ?? null;
 }
 
 const guardBody = z.object({
