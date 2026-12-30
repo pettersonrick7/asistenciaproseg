@@ -1,37 +1,30 @@
 import type { Metadata, Viewport } from "next";
-import { Toaster } from "sonner";
 
-import { ThemeProvider } from "@/components/theme-provider";
+import { ServiceWorkerRegister } from "@/components/sw-register";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: {
-    default: "Asistencia",
-    template: "%s · Asistencia",
-  },
-  description:
-    "Registro de asistencia con geocerca, revisión de jornadas y correcciones auditables.",
+  title: { default: "Asistencia", template: "%s · Asistencia" },
+  description: "Registro de asistencia de guardias con PIN y GPS por punto de trabajo.",
   applicationName: "Asistencia",
-  robots: {
-    index: false,
-    follow: false,
-  },
+  robots: { index: false, follow: false },
+  appleWebApp: { capable: true, title: "Asistencia", statusBarStyle: "black-translucent" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0f0f11",
+  viewportFit: "cover",
+  themeColor: "#111827",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang="es">
       <body>
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
-          {children}
-          <Toaster richColors closeButton position="top-right" theme="system" toastOptions={{ style: { background: "var(--card)", color: "var(--card-foreground)", border: "1px solid var(--border)" } }} />
-        </ThemeProvider>
+        {children}
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

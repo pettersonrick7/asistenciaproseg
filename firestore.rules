@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// Solo el panel (cuentas de Firebase Auth del supervisor) lee/escribe desde
+// el navegador. Los guardias NUNCA escriben directo: la asistencia la crea
+// el servidor (/api/clock) con Firebase Admin, que ignora estas reglas.
+// El PIN (pinHash/pinKey) solo es legible por una cuenta autenticada.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    match /guards/{guardId} {
+      allow read, create, update, delete: if isSignedIn();
+    }
+
+    match /sites/{siteId} {
+      allow read, create, update, delete: if isSignedIn();
+    }
+
+    match /attendance/{eventId} {
+      // Lectura solo para el panel. Escritura: solo el servidor (Admin SDK).
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
