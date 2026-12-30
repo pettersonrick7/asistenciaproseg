@@ -64,6 +64,62 @@ function randomPin6(): string {
   return String(arr[0] % 1_000_000).padStart(6, "0");
 }
 
+const ADMIN_TABS: [Tab, string][] = [
+  ["hoy", "Hoy"],
+  ["guardias", "Guardias"],
+  ["puntos", "Puntos"],
+  ["reporte", "Reporte"],
+];
+
+function NavIcon({ kind }: { kind: Tab }) {
+  const common = {
+    width: 22,
+    height: 22,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.9,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  };
+  switch (kind) {
+    case "hoy":
+      return (
+        <svg {...common}>
+          <path d="M3 10.5 12 3l9 7.5" />
+          <path d="M5 9v11h14V9" />
+          <path d="M9.5 20v-6h5v6" />
+        </svg>
+      );
+    case "guardias":
+      return (
+        <svg {...common}>
+          <circle cx="9" cy="8" r="3.5" />
+          <path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5" />
+          <circle cx="17" cy="9" r="2.6" />
+          <path d="M17.2 14.7c2.2.3 3.8 2 3.8 4.8" />
+        </svg>
+      );
+    case "puntos":
+      return (
+        <svg {...common}>
+          <path d="M12 21.5s-7-5.7-7-11.5a7 7 0 1 1 14 0c0 5.8-7 11.5-7 11.5z" />
+          <circle cx="12" cy="10" r="2.6" />
+        </svg>
+      );
+    case "reporte":
+      return (
+        <svg {...common}>
+          <path d="M4 20h16" />
+          <path d="M7 20v-6" />
+          <path d="M12 20V4" />
+          <path d="M17 20v-9" />
+        </svg>
+      );
+  }
+}
+
 export default function AdminPage() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [tab, setTab] = useState<Tab>("hoy");
@@ -72,6 +128,18 @@ export default function AdminPage() {
   const [todayEvents, setTodayEvents] = useState<AttendanceEvent[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [dark, setDark] = useState<boolean>(
+    () => typeof document !== "undefined" && document.documentElement.classList.contains("dark"),
+  );
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+    try {
+      localStorage.setItem("asistencia-theme", dark ? "dark" : "light");
+    } catch {
+      // localStorage no disponible: el tema solo dura la sesión.
+    }
+  }, [dark]);
 
   // Login form
   const [email, setEmail] = useState("");
@@ -173,7 +241,10 @@ export default function AdminPage() {
 
   if (!user) {
     return (
-      <main className="mx-auto max-w-md px-4 py-10">
+      <main
+        className="mx-auto max-w-md px-4 pb-10"
+        style={{ paddingTop: "max(2.5rem, calc(env(safe-area-inset-top, 0px) + 1.5rem))" }}
+      >
         <h1 className="text-2xl font-bold">Panel del supervisor</h1>
         <p className="mt-1 text-sm text-[var(--muted-foreground)]">
           Solo cuentas autorizadas. Los guardias no usan esta pantalla.
@@ -219,15 +290,23 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 pb-16 pt-6">
+    <main
+      className="mx-auto max-w-5xl px-4 pb-28 md:pb-16"
+      style={{ paddingTop: "max(1.25rem, calc(env(safe-area-inset-top, 0px) + 0.75rem))" }}
+    >
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Panel de asistencia</h1>
           <p className="text-sm text-[var(--muted-foreground)]">{user.email}</p>
         </div>
-        <Button variant="ghost" size="sm" onClick={() => signOut(getClientAuth())}>
-          Salir
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" size="sm" onClick={() => setDark((d) => !d)}>
+            {dark ? "☀️ Claro" : "🌙 Oscuro"}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => signOut(getClientAuth())}>
+            Salir
+          </Button>
+        </div>
       </header>
 
       {msg && (
@@ -241,15 +320,8 @@ export default function AdminPage() {
         </p>
       )}
 
-      <nav className="mt-5 flex gap-2 overflow-x-auto pb-1" aria-label="Secciones del panel">
-        {(
-          [
-            ["hoy", "Hoy"],
-            ["guardias", "Guardias"],
-            ["puntos", "Puntos"],
-            ["reporte", "Reporte"],
-          ] as [Tab, string][]
-        ).map(([key, label]) => (
+      <nav className="mt-5 hidden gap-2 pb-1 md:flex" aria-label="Secciones del panel">
+        {ADMIN_TABS.map(([key, label]) => (
           <Button
             key={key}
             variant={tab === key ? "primary" : "secondary"}
@@ -261,7 +333,7 @@ export default function AdminPage() {
         ))}
       </nav>
 
-      {tab === "hoy" && <TodayTab events={todayEvents} sites={sites} />}
+      {tab === "hoy" && <TodayTab events={todayEvents} sites={sites} dark={dark} />}
       {tab === "guardias" && (
         <GuardsTab
           guards={guards}
@@ -271,15 +343,53 @@ export default function AdminPage() {
           setError={setError}
         />
       )}
-      {tab === "puntos" && <SitesTab sites={sites} setMsg={setMsg} setError={setError} />}
+      {tab === "puntos" && <SitesTab sites={sites} dark={dark} setMsg={setMsg} setError={setError} />}
       {tab === "reporte" && <ReportTab guards={guards} sites={sites} />}
+
+      {/* Navbar inferior móvil */}
+      <nav
+        aria-label="Secciones del panel"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--card)]/95 backdrop-blur md:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+      >
+        <div className="grid grid-cols-4">
+          {ADMIN_TABS.map(([key, label]) => {
+            const active = tab === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setTab(key)}
+                aria-current={active ? "page" : undefined}
+                className={`flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium ${
+                  active ? "text-[var(--foreground)]" : "text-[var(--muted-foreground)]"
+                }`}
+              >
+                <NavIcon kind={key} />
+                {label}
+                <span
+                  className={`h-1 w-1 rounded-full ${active ? "bg-[var(--foreground)]" : "bg-transparent"}`}
+                />
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </main>
   );
 }
 
 /* ---------------------------------- Hoy ---------------------------------- */
 
-function TodayTab({ events, sites }: { events: AttendanceEvent[]; sites: Site[] }) {
+function TodayTab({
+  events,
+  sites,
+  dark,
+}: {
+  events: AttendanceEvent[];
+  sites: Site[];
+  dark: boolean;
+}) {
   const mapPoints: SiteMapPoint[] = useMemo(() => {
     // Guardias con entrada sin salida (en turno ahora), por su punto de entrada.
     const activeBySite = new Map<string, string[]>();
@@ -350,7 +460,7 @@ function TodayTab({ events, sites }: { events: AttendanceEvent[]; sites: Site[] 
           <CardTitle>Mapa de puntos — hoy</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <SitesMap points={mapPoints} />
+          <SitesMap points={mapPoints} dark={dark} />
           <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-[var(--border)] px-4 py-3 text-xs text-[var(--muted-foreground)]">
             <span>🟢 Con personal activo ahora ({mapPoints.filter((p) => p.status === "active").length})</span>
             <span>🟡 Registró hoy, sin personal en turno ({mapPoints.filter((p) => p.status === "done").length})</span>
@@ -595,10 +705,12 @@ function GuardsTab({
 
 function SitesTab({
   sites,
+  dark,
   setMsg,
   setError,
 }: {
   sites: Site[];
+  dark: boolean;
   setMsg: (v: string | null) => void;
   setError: (v: string | null) => void;
 }) {
@@ -715,6 +827,7 @@ function SitesTab({
               lat={lat.trim() === "" || !Number.isFinite(Number(lat)) ? null : Number(lat)}
               lng={lng.trim() === "" || !Number.isFinite(Number(lng)) ? null : Number(lng)}
               radiusM={Number(radiusM) || 200}
+              dark={dark}
               onPick={(newLat, newLng) => {
                 setLat(newLat.toFixed(6));
                 setLng(newLng.toFixed(6));
@@ -723,11 +836,11 @@ function SitesTab({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label htmlFor="s-lat">Latitud</Label>
-                <Input id="s-lat" required inputMode="decimal" value={lat} onChange={(e) => setLat(e.target.value)} placeholder="29.0728" />
+                <Input id="s-lat" required inputMode="decimal" value={lat} onChange={(e) => setLat(e.target.value)} placeholder="27.9239" />
               </div>
               <div>
                 <Label htmlFor="s-lng">Longitud</Label>
-                <Input id="s-lng" required inputMode="decimal" value={lng} onChange={(e) => setLng(e.target.value)} placeholder="-110.9559" />
+                <Input id="s-lng" required inputMode="decimal" value={lng} onChange={(e) => setLng(e.target.value)} placeholder="-110.9087" />
               </div>
             </div>
             <div>

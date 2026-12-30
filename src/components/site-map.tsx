@@ -36,7 +36,19 @@ const STATUS_COLORS: Record<SiteStatus, string> = {
   inactive: "#9ca3af",
 };
 
-const DEFAULT_CENTER: [number, number] = [29.0728, -110.9559]; // Hermosillo
+const DEFAULT_CENTER: [number, number] = [27.9239, -110.9087]; // Guaymas, Sonora
+
+const LIGHT_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const DARK_TILES = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+const LIGHT_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const DARK_ATTR =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+
+function tileUrl(dark: boolean): { url: string; options: L.TileLayerOptions } {
+  return dark
+    ? { url: DARK_TILES, options: { attribution: DARK_ATTR, subdomains: "abcd", maxZoom: 20 } }
+    : { url: LIGHT_TILES, options: { attribution: LIGHT_ATTR, maxZoom: 19 } };
+}
 
 function dotIcon(L: LeafletModule, color: string, size = 22) {
   return L.divIcon({
@@ -51,20 +63,25 @@ function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
-function addTiles(L: LeafletModule, map: MapInstance) {
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  }).addTo(map);
+function addTiles(L: LeafletModule, map: MapInstance, dark: boolean) {
+  const { url, options } = tileUrl(dark);
+  return L.tileLayer(url, options).addTo(map);
 }
 
 /** Read-only dashboard map with status-colored points for today. */
-export function SitesMap({ points }: { points: SiteMapPoint[] }) {
+export function SitesMap({ points, dark = false }: { points: SiteMapPoint[]; dark?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapInstance | null>(null);
   const layerRef = useRef<ReturnType<LeafletModule["layerGroup"]> | null>(null);
+  const tileRef = useRef<ReturnType<LeafletModule["tileLayer"]> | null>(null);
   const leafletRef = useRef<LeafletModule | null>(null);
+  const darkRef = useRef(dark);
   const [ready, setReady] = useState(0);
+
+  useEffect(() => {
+    darkRef.current = dark;
+    tileRef.current?.setUrl(tileUrl(dark).url);
+  }, [dark]);
 
   useEffect(() => {
     let cancelled = false;
@@ -73,7 +90,7 @@ export function SitesMap({ points }: { points: SiteMapPoint[] }) {
       if (cancelled || !containerRef.current || mapRef.current) return;
       leafletRef.current = L;
       map = L.map(containerRef.current).setView(DEFAULT_CENTER, 12);
-      addTiles(L, map);
+      tileRef.current = addTiles(L, map, darkRef.current);
       layerRef.current = L.layerGroup().addTo(map);
       mapRef.current = map;
       setReady((n) => n + 1);
@@ -83,6 +100,7 @@ export function SitesMap({ points }: { points: SiteMapPoint[] }) {
       map?.remove();
       mapRef.current = null;
       layerRef.current = null;
+      tileRef.current = null;
       leafletRef.current = null;
     };
   }, []);
@@ -139,26 +157,30 @@ export function PointPicker({
   lat,
   lng,
   radiusM,
+  dark = false,
   onPick,
 }: {
   lat: number | null;
   lng: number | null;
   radiusM: number;
+  dark?: boolean;
   onPick: (lat: number, lng: number) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapInstance | null>(null);
   const markerRef = useRef<MarkerInstance | null>(null);
   const circleRef = useRef<CircleInstance | null>(null);
+  const tileRef = useRef<ReturnType<LeafletModule["tileLayer"]> | null>(null);
   const leafletRef = useRef<LeafletModule | null>(null);
   const onPickRef = useRef(onPick);
-  const propsRef = useRef({ lat, lng, radiusM });
+  const propsRef = useRef({ lat, lng, radiusM, dark });
   const lastPickRef = useRef<[number, number] | null>(null);
   const [ready, setReady] = useState(0);
 
   useEffect(() => {
     onPickRef.current = onPick;
-    propsRef.current = { lat, lng, radiusM };
+    propsRef.current = { lat, lng, radiusM, dark };
+    tileRef.current?.setUrl(tileUrl(dark).url);
   });
 
   useEffect(() => {
@@ -167,11 +189,11 @@ export function PointPicker({
     loadLeaflet().then((L) => {
       if (cancelled || !containerRef.current || mapRef.current) return;
       leafletRef.current = L;
-      const { lat: pLat, lng: pLng, radiusM: pRadius } = propsRef.current;
+      const { lat: pLat, lng: pLng, radiusM: pRadius, dark: pDark } = propsRef.current;
       const center: [number, number] =
         pLat !== null && pLng !== null ? [pLat, pLng] : DEFAULT_CENTER;
       map = L.map(containerRef.current).setView(center, pLat !== null ? 16 : 12);
-      addTiles(L, map);
+      tileRef.current = addTiles(L, map, pDark);
 
       const marker = L.marker(center, {
         icon: dotIcon(L, "#2563eb", 26),
@@ -204,6 +226,7 @@ export function PointPicker({
       mapRef.current = null;
       markerRef.current = null;
       circleRef.current = null;
+      tileRef.current = null;
       leafletRef.current = null;
     };
   }, []);

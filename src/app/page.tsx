@@ -144,7 +144,13 @@ export default function GuardPage() {
 
   return (
     <main className="min-h-dvh bg-gray-900 text-white flex flex-col">
-      <div className="mx-auto w-full max-w-md flex-1 flex flex-col px-5 pb-6 pt-8">
+      <div
+        className="mx-auto w-full max-w-md flex-1 flex flex-col px-5"
+        style={{
+          paddingTop: "max(2rem, calc(env(safe-area-inset-top, 0px) + 1rem))",
+          paddingBottom: "max(1.5rem, env(safe-area-inset-bottom, 0px))",
+        }}
+      >
         <header className="text-center">
           <p className="text-5xl font-bold tabular-nums tracking-tight">{clock || "--:--:--"}</p>
           <p className="mt-1 text-sm text-gray-300 capitalize">{dateLine}</p>
