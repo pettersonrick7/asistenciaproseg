@@ -121,13 +121,15 @@ export default function AdminPage() {
       () => setError("No se pudieron cargar los puntos."),
     );
     const unToday = onSnapshot(
+      // ASC + reverse en cliente: el índice compuesto es ASC (DESC exige otro índice).
       query(
         collection(db, "attendance"),
         where("localDate", "==", todayKey()),
-        orderBy("createdAt", "desc"),
+        orderBy("createdAt", "asc"),
         limit(500),
       ),
-      (snap) => setTodayEvents(snap.docs.map((d) => mapAttendance(d.id, d.data()))),
+      (snap) =>
+        setTodayEvents(snap.docs.map((d) => mapAttendance(d.id, d.data())).reverse()),
       () => setError("No se pudo cargar el registro de hoy (revisa los índices de Firestore)."),
     );
     return () => {
