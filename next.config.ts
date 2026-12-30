@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   turbopack: {},
+  // Evita que Turbopack empaquete firebase-admin en Vercel (rompe jwks-rsa/jose ESM).
+  serverExternalPackages: ["firebase-admin"],
   async headers() {
     return [
       {
